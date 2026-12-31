@@ -10,6 +10,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -23,6 +35,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -215,7 +228,6 @@ fun MeuIPTV() {
 
     fun adicionarListaUrl() {
         val endereco = urlNova.trim()
-
         if (endereco.isBlank()) return
 
         val nova = MinhaLista(
@@ -272,9 +284,7 @@ fun MeuIPTV() {
     val seletorArquivo = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
-        if (uri != null) {
-            importarArquivo(uri)
-        }
+        if (uri != null) importarArquivo(uri)
     }
 
     LaunchedEffect(
@@ -369,111 +379,114 @@ fun MeuIPTV() {
             ) {
                 Cabecalho(tela)
 
-                when (tela) {
-                    "Início" -> TelaInicio(
-                        canais,
-                        ultimoCanal,
-                        carregando,
-                        { abrirCanal(it) },
-                        { tela = it }
-                    )
+                Crossfade(
+                    targetState = tela,
+                    animationSpec = tween(280),
+                    label = "transicaoTelas"
+                ) { telaAtual ->
+                    when (telaAtual) {
+                        "Início" -> TelaInicio(
+                            canais,
+                            ultimoCanal,
+                            carregando,
+                            { abrirCanal(it) },
+                            { tela = it }
+                        )
 
-                    "TV ao vivo" -> TelaCanais(
-                        canais,
-                        favoritos,
-                        carregando,
-                        erro,
-                        { abrirCanal(it) },
-                        { alternarFavorito(it) }
-                    )
+                        "TV ao vivo" -> TelaCanais(
+                            canais,
+                            favoritos,
+                            carregando,
+                            erro,
+                            { abrirCanal(it) },
+                            { alternarFavorito(it) }
+                        )
 
-                    "Categorias" -> TelaCategorias(
-                        canais,
-                        categoriaSelecionada,
-                        { categoriaSelecionada = it },
-                        { abrirCanal(it) }
-                    )
+                        "Categorias" -> TelaCategorias(
+                            canais,
+                            categoriaSelecionada,
+                            { categoriaSelecionada = it },
+                            { abrirCanal(it) }
+                        )
 
-                    "Favoritos" -> TelaCanais(
-                        canais.filter {
-                            favoritos.contains(it.endereco)
-                        },
-                        favoritos,
-                        carregando,
-                        "",
-                        { abrirCanal(it) },
-                        { alternarFavorito(it) },
-                        "Meus favoritos"
-                    )
+                        "Favoritos" -> TelaCanais(
+                            canais.filter {
+                                favoritos.contains(it.endereco)
+                            },
+                            favoritos,
+                            carregando,
+                            "",
+                            { abrirCanal(it) },
+                            { alternarFavorito(it) },
+                            "Meus favoritos"
+                        )
 
-                    "Buscar" -> TelaBusca(
-                        pesquisa,
-                        { pesquisa = it },
-                        canais.filter {
-                            it.nome.contains(pesquisa, true)
-                        },
-                        favoritos,
-                        carregando,
-                        { abrirCanal(it) },
-                        { alternarFavorito(it) }
-                    )
+                        "Buscar" -> TelaBusca(
+                            pesquisa,
+                            { pesquisa = it },
+                            canais.filter {
+                                it.nome.contains(pesquisa, true)
+                            },
+                            favoritos,
+                            carregando,
+                            { abrirCanal(it) },
+                            { alternarFavorito(it) }
+                        )
 
-                    "Player" -> TelaPlayer(
-                        canalAtual,
-                        player
-                    ) {
-                        tela = "TV ao vivo"
-                    }
-
-                    "Minhas listas" -> TelaMinhasListas(
-                        listas = listas,
-                        listaAtivaId = listaAtivaId,
-                        urlNova = urlNova,
-                        mudarUrl = { urlNova = it },
-                        nomeNova = nomeNova,
-                        mudarNome = { nomeNova = it },
-                        adicionarUrl = { adicionarListaUrl() },
-                        importar = {
-                            seletorArquivo.launch(
-                                arrayOf(
-                                    "application/x-mpegURL",
-                                    "audio/x-mpegurl",
-                                    "application/octet-stream",
-                                    "text/plain",
-                                    "*/*"
-                                )
-                            )
-                        },
-                        selecionar = { id ->
-                            atualizarListas(listas, id)
+                        "Player" -> TelaPlayer(
+                            canalAtual,
+                            player
+                        ) {
                             tela = "TV ao vivo"
-                        },
-                        excluir = { id ->
-                            val novas = listas.filter { it.id != id }
+                        }
 
-                            if (novas.isEmpty()) {
-                                val padrao = MinhaLista(
-                                    id = "padrao",
-                                    nome = "Lista pública",
-                                    url = LISTA_PADRAO
+                        "Minhas listas" -> TelaMinhasListas(
+                            listas = listas,
+                            listaAtivaId = listaAtivaId,
+                            urlNova = urlNova,
+                            mudarUrl = { urlNova = it },
+                            nomeNova = nomeNova,
+                            mudarNome = { nomeNova = it },
+                            adicionarUrl = { adicionarListaUrl() },
+                            importar = {
+                                seletorArquivo.launch(
+                                    arrayOf(
+                                        "application/x-mpegURL",
+                                        "audio/x-mpegurl",
+                                        "application/octet-stream",
+                                        "text/plain",
+                                        "*/*"
+                                    )
                                 )
-                                atualizarListas(
-                                    listOf(padrao),
-                                    padrao.id
-                                )
-                            } else {
-                                val novaAtiva =
-                                    if (id == listaAtivaId) novas.first().id
-                                    else listaAtivaId
+                            },
+                            selecionar = { id ->
+                                atualizarListas(listas, id)
+                                tela = "TV ao vivo"
+                            },
+                            excluir = { id ->
+                                val novas = listas.filter { it.id != id }
 
-                                atualizarListas(novas, novaAtiva)
-                            }
-                        },
-                        erro = erro
-                    )
+                                if (novas.isEmpty()) {
+                                    val padrao = MinhaLista(
+                                        id = "padrao",
+                                        nome = "Lista pública",
+                                        url = LISTA_PADRAO
+                                    )
+                                    atualizarListas(listOf(padrao), padrao.id)
+                                } else {
+                                    val novaAtiva =
+                                        if (id == listaAtivaId) novas.first().id
+                                        else listaAtivaId
 
-                    "Configurações" -> TelaConfiguracoes()
-                    "Sobre" -> TelaSobre()
+                                    atualizarListas(novas, novaAtiva)
+                                }
+                            },
+                            erro = erro
+                        )
+
+                        "Configurações" -> TelaConfiguracoes()
+                        "Sobre" -> TelaSobre()
+                    }
                 }
             }
         }
@@ -511,10 +524,16 @@ fun MenuLateral(
 
         opcoes.forEach { opcao ->
             val selecionado = tela == opcao.first
+            val escala by animateFloatAsState(
+                targetValue = if (selecionado) 1.07f else 1f,
+                animationSpec = spring(stiffness = 350f),
+                label = "menuEscala"
+            )
 
             Column(
                 Modifier
                     .fillMaxWidth()
+                    .scale(escala)
                     .padding(horizontal = 4.dp, vertical = 2.dp)
                     .background(
                         if (selecionado) Color(0xFF203B65)
@@ -540,7 +559,7 @@ fun MenuLateral(
         }
 
         Spacer(Modifier.weight(1f))
-        Text("0.4.0", color = Cinza, fontSize = 8.sp)
+        Text("0.5.0", color = Cinza, fontSize = 8.sp)
     }
 }
 
@@ -579,12 +598,7 @@ fun TelaMinhasListas(
             .fillMaxSize()
             .padding(horizontal = 13.dp, vertical = 5.dp)
     ) {
-        Text(
-            "MINHAS LISTAS",
-            color = Branco,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold
-        )
+        Text("MINHAS LISTAS", color = Branco, fontSize = 14.sp, fontWeight = FontWeight.Bold)
 
         Spacer(Modifier.height(5.dp))
 
@@ -594,23 +608,15 @@ fun TelaMinhasListas(
         ) {
             Button(
                 onClick = importar,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Azul
-                ),
-                contentPadding = PaddingValues(
-                    horizontal = 12.dp,
-                    vertical = 7.dp
-                )
+                colors = ButtonDefaults.buttonColors(containerColor = Azul),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp)
             ) {
                 Text("＋ IMPORTAR ARQUIVO", fontSize = 9.sp)
             }
 
             OutlinedButton(
                 onClick = adicionarUrl,
-                contentPadding = PaddingValues(
-                    horizontal = 12.dp,
-                    vertical = 7.dp
-                )
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp)
             ) {
                 Text("ADICIONAR URL", fontSize = 9.sp)
             }
@@ -648,33 +654,23 @@ fun TelaMinhasListas(
         )
 
         if (erro.isNotBlank()) {
-            Text(
-                erro,
-                color = Color(0xFFFF7777),
-                fontSize = 9.sp
-            )
+            Text(erro, color = Color(0xFFFF7777), fontSize = 9.sp)
         }
 
         Spacer(Modifier.height(8.dp))
 
-        Text(
-            "LISTAS SALVAS",
-            color = Ciano,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold
-        )
+        Text("LISTAS SALVAS", color = Ciano, fontSize = 10.sp, fontWeight = FontWeight.Bold)
 
         Spacer(Modifier.height(5.dp))
 
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             items(listas, key = { it.id }) { lista ->
                 val ativa = lista.id == listaAtivaId
 
                 Row(
                     Modifier
                         .fillMaxWidth()
+                        .animateContentSize()
                         .background(
                             if (ativa) Color(0xFF203B65) else Cartao,
                             RoundedCornerShape(9.dp)
@@ -683,21 +679,11 @@ fun TelaMinhasListas(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(
-                        Modifier
-                            .weight(1f)
-                            .clickable { selecionar(lista.id) }
+                        Modifier.weight(1f).clickable { selecionar(lista.id) }
                     ) {
+                        Text(lista.nome, color = Branco, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Text(
-                            lista.nome,
-                            color = Branco,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            if (lista.conteudo.isNotBlank())
-                                "Arquivo importado"
-                            else
-                                lista.url,
+                            if (lista.conteudo.isNotBlank()) "Arquivo importado" else lista.url,
                             color = Cinza,
                             fontSize = 8.sp,
                             maxLines = 1
@@ -705,23 +691,14 @@ fun TelaMinhasListas(
                     }
 
                     if (ativa) {
-                        Text(
-                            "ATIVA",
-                            color = Ciano,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Text("ATIVA", color = Ciano, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     } else {
-                        TextButton(
-                            onClick = { selecionar(lista.id) }
-                        ) {
+                        TextButton(onClick = { selecionar(lista.id) }) {
                             Text("USAR", color = Ciano, fontSize = 9.sp)
                         }
                     }
 
-                    TextButton(
-                        onClick = { excluir(lista.id) }
-                    ) {
+                    TextButton(onClick = { excluir(lista.id) }) {
                         Text("EXCLUIR", color = Color(0xFFFF7777), fontSize = 8.sp)
                     }
                 }
@@ -746,19 +723,23 @@ fun TelaInicio(
             .fillMaxSize()
             .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
-        if (ultimo != null) {
+        AnimatedVisibility(
+            visible = ultimo != null,
+            enter = fadeIn() + slideInVertically { -it / 3 },
+            exit = fadeOut()
+        ) {
             Row(
                 Modifier
                     .fillMaxWidth()
                     .background(Cartao, RoundedCornerShape(8.dp))
-                    .clickable { abrirCanal(ultimo) }
+                    .clickable { ultimo?.let { abrirCanal(it) } }
                     .padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("▶", color = Ciano)
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "Continuar: ${ultimo.nome}",
+                    "Continuar: ${ultimo?.nome ?: ""}",
                     color = Branco,
                     fontSize = 10.sp,
                     modifier = Modifier.weight(1f)
@@ -784,8 +765,17 @@ fun TelaInicio(
                 modifier = Modifier.weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                items(canais.take(20)) { canal ->
-                    CartaoCanal(canal, false, { abrirCanal(canal) }, {})
+                items(canais.take(20), key = { it.endereco }) { canal ->
+                    AnimatedVisibility(
+                        visible = true,
+                        enter = fadeIn(tween(350)) +
+                            slideInVertically(
+                                initialOffsetY = { it / 4 },
+                                animationSpec = tween(350)
+                            )
+                    ) {
+                        CartaoCanal(canal, false, { abrirCanal(canal) }, {})
+                    }
                 }
             }
         }
@@ -794,19 +784,47 @@ fun TelaInicio(
 
         LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             items(categorias) { categoria ->
-                Box(
-                    Modifier
-                        .width(105.dp)
-                        .height(34.dp)
-                        .background(Cartao, RoundedCornerShape(8.dp))
-                        .clickable { irPara("Categorias") }
-                        .padding(7.dp),
-                    contentAlignment = Alignment.CenterStart
-                ) {
-                    Text(categoria, color = Branco, fontSize = 9.sp, maxLines = 1)
+                CartaoCategoria(categoria) {
+                    irPara("Categorias")
                 }
             }
         }
+    }
+}
+
+@Composable
+fun CartaoCategoria(
+    categoria: String,
+    clicar: () -> Unit
+) {
+    var selecionado by remember { mutableStateOf(false) }
+
+    val cor by animateColorAsState(
+        targetValue = if (selecionado) Azul else Cartao,
+        animationSpec = tween(250),
+        label = "corCategoria"
+    )
+
+    val escala by animateFloatAsState(
+        targetValue = if (selecionado) 1.06f else 1f,
+        animationSpec = spring(stiffness = 350f),
+        label = "escalaCategoria"
+    )
+
+    Box(
+        Modifier
+            .width(105.dp)
+            .height(36.dp)
+            .scale(escala)
+            .background(cor, RoundedCornerShape(8.dp))
+            .clickable {
+                selecionado = !selecionado
+                clicar()
+            }
+            .padding(7.dp),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Text(categoria, color = Branco, fontSize = 9.sp, maxLines = 1)
     }
 }
 
@@ -817,27 +835,49 @@ fun CartaoCanal(
     abrir: () -> Unit,
     favoritoClick: () -> Unit
 ) {
+    var pressionado by remember { mutableStateOf(false) }
+
+    val escala by animateFloatAsState(
+        targetValue = if (pressionado) 0.94f else 1f,
+        animationSpec = spring(
+            dampingRatio = 0.55f,
+            stiffness = 400f
+        ),
+        label = "escalaCartao"
+    )
+
     Column(
         Modifier
             .width(145.dp)
-            .background(Cartao, RoundedCornerShape(9.dp))
-            .clickable { abrir() }
+            .scale(escala)
+            .background(Cartao, RoundedCornerShape(12.dp))
+            .clickable {
+                pressionado = true
+                abrir()
+            }
             .padding(8.dp)
+            .animateContentSize()
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                .height(55.dp)
                 .background(
-                    Brush.linearGradient(listOf(Color(0xFF18365D), Color(0xFF34215F))),
-                    RoundedCornerShape(7.dp)
+                    Brush.linearGradient(
+                        listOf(
+                            Color(0xFF087BFF),
+                            Color(0xFF702BDB),
+                            Color(0xFF00CFFF)
+                        )
+                    ),
+                    RoundedCornerShape(9.dp)
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Text("▶", color = Ciano, fontSize = 22.sp)
+            Text("▶", color = Branco, fontSize = 25.sp)
         }
 
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(7.dp))
 
         Text(
             canal.nome,
@@ -847,15 +887,14 @@ fun CartaoCanal(
             maxLines = 1
         )
 
-        Text(
-            canal.categoria,
-            color = Cinza,
-            fontSize = 8.sp,
-            maxLines = 1
-        )
+        Text(canal.categoria, color = Cinza, fontSize = 8.sp, maxLines = 1)
 
         if (favorito) {
-            Text("♥", color = Roxo, modifier = Modifier.clickable { favoritoClick() })
+            Text(
+                "♥",
+                color = Roxo,
+                modifier = Modifier.clickable { favoritoClick() }
+            )
         }
     }
 }
@@ -871,9 +910,7 @@ fun TelaCanais(
     titulo: String = "Canais disponíveis"
 ) {
     Column(
-        Modifier
-            .fillMaxSize()
-            .padding(horizontal = 12.dp)
+        Modifier.fillMaxSize().padding(horizontal = 12.dp)
     ) {
         Row(
             Modifier.fillMaxWidth().padding(vertical = 5.dp),
@@ -894,28 +931,32 @@ fun TelaCanais(
             canais.isEmpty() -> Text("Nenhum canal encontrado.", color = Cinza)
 
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(canais) { canal ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .background(Cartao, RoundedCornerShape(8.dp))
-                            .padding(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                items(canais, key = { it.endereco }) { canal ->
+                    AnimatedVisibility(
+                        visible = true,
+                        enter = fadeIn(tween(250)) +
+                            slideInVertically { it / 5 }
                     ) {
-                        Text("▶", color = Ciano, modifier = Modifier.clickable { abrirCanal(canal) })
-                        Spacer(Modifier.width(8.dp))
-                        Column(
-                            Modifier.weight(1f).clickable { abrirCanal(canal) }
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .background(Cartao, RoundedCornerShape(8.dp))
+                                .padding(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(canal.nome, color = Branco, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                            Text(canal.categoria, color = Cinza, fontSize = 8.sp)
+                            Text("▶", color = Ciano, modifier = Modifier.clickable { abrirCanal(canal) })
+                            Spacer(Modifier.width(8.dp))
+                            Column(Modifier.weight(1f).clickable { abrirCanal(canal) }) {
+                                Text(canal.nome, color = Branco, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                Text(canal.categoria, color = Cinza, fontSize = 8.sp)
+                            }
+                            Text(
+                                if (favoritos.contains(canal.endereco)) "♥" else "♡",
+                                color = Roxo,
+                                fontSize = 18.sp,
+                                modifier = Modifier.clickable { alternarFavorito(canal) }
+                            )
                         }
-                        Text(
-                            if (favoritos.contains(canal.endereco)) "♥" else "♡",
-                            color = Roxo,
-                            fontSize = 18.sp,
-                            modifier = Modifier.clickable { alternarFavorito(canal) }
-                        )
                     }
                 }
             }
@@ -956,7 +997,7 @@ fun TelaCategorias(
         else canais.filter { it.categoria == categoriaSelecionada }
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            items(lista) { canal ->
+            items(lista, key = { it.endereco }) { canal ->
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -1074,7 +1115,7 @@ fun TelaConfiguracoes() {
         Spacer(Modifier.height(10.dp))
         CartaoInformacao("Aparência", "Tema escuro")
         CartaoInformacao("Aplicativo", "MeuIPTV")
-        CartaoInformacao("Versão", "0.4.0")
+        CartaoInformacao("Versão", "0.5.0")
     }
 }
 
