@@ -10,10 +10,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
@@ -41,58 +40,66 @@ fun MeuIPTVApp() {
 
     var canais by remember { mutableStateOf(emptyList<Canal>()) }
     var carregando by remember { mutableStateOf(false) }
+    var iniciado by remember { mutableStateOf(false) }
     var erro by remember { mutableStateOf("") }
     var selecionado by remember { mutableStateOf<Canal?>(null) }
 
-    val player = remember {
+    val exoPlayer = remember {
         ExoPlayer.Builder(context).build()
     }
 
     DisposableEffect(Unit) {
-        onDispose {
-            player.release()
-        }
+        onDispose { exoPlayer.release() }
     }
 
     LaunchedEffect(selecionado) {
-        selecionado?.let {
-            player.setMediaItem(MediaItem.fromUri(it.endereco))
-            player.prepare()
-            player.play()
+        selecionado?.let { canal ->
+            exoPlayer.setMediaItem(MediaItem.fromUri(canal.endereco))
+            exoPlayer.prepare()
+            exoPlayer.play()
         }
     }
 
-    suspend fun carregarLista() {
-        carregando = true
-        erro = ""
-        try {
-            val resultado = withContext(Dispatchers.IO) {
-                val linhas = URL(link).openStream()
-                    .bufferedReader()
-                    .use { it.readLines() }
+    LaunchedEffect(iniciado) {
+        if (iniciado) {
+            carregando = true
+            erro = ""
 
-                val lista = mutableListOf<Canal>()
-                var nome = ""
+            try {
+                val lista = withContext(Dispatchers.IO) {
+                    val linhas = URL(link).openStream()
+                        .bufferedReader()
+                        .use { it.readLines() }
 
-                for (linha in linhas) {
-                    when {
-                        linha.startsWith("#EXTINF:") -> {
+                    val resultado = mutableListOf<Canal>()
+                    var nome = ""
+
+                    for (linhaOriginal in linhas) {
+                        val linha = linhaOriginal.trim()
+
+                        if (linha.startsWith("#EXTINF:")) {
                             nome = linha.substringAfterLast(",").trim()
-                        }
-                        linha.startsWith("http") && nome.isNotEmpty() -> {
-                            lista.add(Canal(nome, linha.trim()))
-                            nome = ""
+                        } else if (
+                            linha.startsWith("http://") ||
+                            linha.startsWith("https://")
+                        ) {
+                            if (nome.isNotEmpty()) {
+                                resultado.add(Canal(nome, linha))
+                                nome = ""
+                            }
                         }
                     }
+                    resultado
                 }
-                lista
+
+                canais = lista
+                if (lista.isEmpty()) erro = "Nenhum canal encontrado."
+            } catch (e: Exception) {
+                erro = "Erro ao carregar. Verifique sua internet."
             }
-            canais = resultado
-            if (resultado.isEmpty()) erro = "Nenhum canal encontrado."
-        } catch (e: Exception) {
-            erro = "Não foi possível carregar a lista. Verifique sua internet."
+
+            carregando = false
         }
-        carregando = false
     }
 
     MaterialTheme {
@@ -103,8 +110,7 @@ fun MeuIPTVApp() {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .padding(16.dp)
             ) {
                 Text(
                     "MeuIPTV",
@@ -112,30 +118,13 @@ fun MeuIPTVApp() {
                     color = Color.White
                 )
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(16.dp))
 
                 Button(
-                    onClick = {
-                        player.stop()
-                        selecionado = null
-                        canais = emptyList()
-                        erro = ""
-                        carregando = true
-                    }.let { {} }
-                ) {
-                    Text(" ")
-                }
-
-                Button(
-                    onClick = {
-                        carregando = true
-                    }
+                    onClick = { iniciado = true },
+                    enabled = !carregando
                 ) {
                     Text("Assistir TV")
-                }
-
-                LaunchedEffect(carregando) {
-                    if (carregando && canais.isEmpty()) carregarLista()
                 }
 
                 if (carregando) {
@@ -148,15 +137,12 @@ fun MeuIPTVApp() {
                 }
 
                 selecionado?.let { canal ->
-                    Text(
-                        "Assistindo: ${canal.nome}",
-                        color = Color.White
-                    )
+                    Text("Canal: ${canal.nome}", color = Color.White)
 
                     AndroidView(
-                        factory = {
-                            PlayerView(it).apply {
-                                this.player = player
+                        factory = { viewContext ->
+                            PlayerView(viewContext).apply {
+                                player = exoPlayer
                             }
                         },
                         modifier = Modifier
