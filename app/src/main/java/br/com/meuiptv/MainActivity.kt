@@ -1,6 +1,8 @@
+
 package br.com.meuiptv
 
 import android.content.Context
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -10,6 +12,9 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,6 +54,8 @@ data class Canal(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
 
         setContent {
             MeuIPTV()
@@ -263,26 +270,27 @@ fun MenuLateral(
 
     Column(
         modifier = Modifier
-            .width(112.dp)
+            .width(76.dp)
             .fillMaxHeight()
             .background(Painel)
-            .padding(vertical = 13.dp),
+            .padding(vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             "MEU",
             color = Branco,
-            fontSize = 19.sp,
-            fontWeight = FontWeight.Black
-        )
-        Text(
-            "IPTV",
-            color = Ciano,
-            fontSize = 19.sp,
+            fontSize = 15.sp,
             fontWeight = FontWeight.Black
         )
 
-        Spacer(Modifier.height(25.dp))
+        Text(
+            "IPTV",
+            color = Ciano,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Black
+        )
+
+        Spacer(Modifier.height(12.dp))
 
         opcoes.forEach { opcao ->
             val selecionado = tela == opcao.first
@@ -290,29 +298,29 @@ fun MenuLateral(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 9.dp, vertical = 4.dp)
+                    .padding(horizontal = 5.dp, vertical = 2.dp)
                     .background(
                         if (selecionado) Color(0xFF203B65)
                         else Color.Transparent,
-                        RoundedCornerShape(12.dp)
+                        RoundedCornerShape(9.dp)
                     )
                     .clickable {
                         selecionar(opcao.first)
                     }
-                    .padding(vertical = 10.dp),
+                    .padding(vertical = 5.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
                     opcao.second,
                     color = if (selecionado) Ciano else Cinza,
-                    fontSize = 21.sp
+                    fontSize = 18.sp
                 )
+
                 Text(
                     opcao.first,
                     color = if (selecionado) Branco else Cinza,
-                    fontSize = 9.sp,
-                    fontWeight = if (selecionado)
-                        FontWeight.Bold else FontWeight.Normal
+                    fontSize = 8.sp,
+                    maxLines = 1
                 )
             }
         }
@@ -320,9 +328,9 @@ fun MenuLateral(
         Spacer(Modifier.weight(1f))
 
         Text(
-            "V 0.2.0",
+            "0.3.0",
             color = Cinza,
-            fontSize = 9.sp
+            fontSize = 8.sp
         )
     }
 }
@@ -332,15 +340,15 @@ fun Cabecalho(tela: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(55.dp)
+            .height(42.dp)
             .background(Fundo)
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             tela,
             color = Branco,
-            fontSize = 19.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.Bold
         )
 
@@ -350,13 +358,14 @@ fun Cabecalho(tela: String) {
             "MEU",
             color = Branco,
             fontWeight = FontWeight.Bold,
-            fontSize = 14.sp
+            fontSize = 12.sp
         )
+
         Text(
             "IPTV",
             color = Ciano,
             fontWeight = FontWeight.Bold,
-            fontSize = 14.sp
+            fontSize = 12.sp
         )
     }
 }
@@ -375,241 +384,149 @@ fun TelaInicio(
         .sorted()
         .take(12)
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = 20.dp,
-            end = 20.dp,
-            top = 8.dp,
-            bottom = 20.dp
-        ),
-        verticalArrangement = Arrangement.spacedBy(15.dp)
+    val ultimo = canais.find { it.nome == ultimoCanal }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 14.dp, vertical = 5.dp)
     ) {
-        item {
-            Box(
+        if (ultimo != null) {
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(190.dp)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                Color(0xFF102D57),
-                                Color(0xFF174E8D),
-                                Color(0xFF321B67)
-                            )
-                        ),
-                        RoundedCornerShape(20.dp)
-                    )
-                    .padding(22.dp)
+                    .height(42.dp)
+                    .background(Cartao, RoundedCornerShape(10.dp))
+                    .clickable { abrirCanal(ultimo) }
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(
-                    modifier = Modifier.align(Alignment.CenterStart)
-                ) {
+                Text("▶", color = Ciano, fontSize = 17.sp)
+
+                Spacer(Modifier.width(10.dp))
+
+                Column(Modifier.weight(1f)) {
                     Text(
-                        "BEM-VINDO AO",
-                        color = Ciano,
+                        "Continue assistindo",
+                        color = Cinza,
+                        fontSize = 9.sp
+                    )
+                    Text(
+                        ultimo.nome,
+                        color = Branco,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
-
-                    Text(
-                        "MEU IPTV",
-                        color = Branco,
-                        fontSize = 30.sp,
-                        fontWeight = FontWeight.Black
-                    )
-
-                    Text(
-                        "Seu entretenimento em um só lugar.",
-                        color = Color.White.copy(alpha = 0.8f),
-                        fontSize = 12.sp
-                    )
-
-                    Spacer(Modifier.height(13.dp))
-
-                    Button(
-                        onClick = { irPara("TV ao vivo") },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Azul
-                        ),
-                        contentPadding = PaddingValues(
-                            horizontal = 18.dp,
-                            vertical = 7.dp
-                        )
-                    ) {
-                        Text("ASSISTIR AGORA", fontSize = 11.sp)
-                    }
                 }
 
                 Text(
-                    "▶",
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = 35.dp),
-                    color = Color.White.copy(alpha = 0.17f),
-                    fontSize = 75.sp
+                    "ASSISTIR",
+                    color = Ciano,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
+
+            Spacer(Modifier.height(7.dp))
         }
 
-        item {
-            TituloSecao("Continue assistindo", "Retome de onde parou")
-            Spacer(Modifier.height(8.dp))
-
-            val ultimo = canais.find { it.nome == ultimoCanal }
-
-            CardDestaque(
-                titulo = ultimo?.nome ?: "Sua programação",
-                subtitulo = if (ultimo != null)
-                    "Último canal assistido"
-                else
-                    "Explore os canais disponíveis",
-                simbolo = "▶",
-                clicar = {
-                    if (ultimo != null) abrirCanal(ultimo)
-                    else irPara("TV ao vivo")
-                }
-            )
-        }
-
-        item {
-            TituloSecao("TV ao vivo", "Canais disponíveis")
-            Spacer(Modifier.height(8.dp))
-
-            if (carregando) {
-                CircularProgressIndicator(color = Ciano)
-            } else {
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(canais.take(12)) { canal ->
-                        CartaoCanal(
-                            canal = canal,
-                            favorito = false,
-                            abrir = { abrirCanal(canal) },
-                            favoritoClick = {}
-                        )
-                    }
-                }
-            }
-        }
-
-        item {
-            TituloSecao("Categorias", "Explore por assunto")
-            Spacer(Modifier.height(8.dp))
-
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(9.dp)
-            ) {
-                items(categorias) { categoria ->
-                    Box(
-                        modifier = Modifier
-                            .width(125.dp)
-                            .height(65.dp)
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(Cartao, Color(0xFF263E68))
-                                ),
-                                RoundedCornerShape(13.dp)
-                            )
-                            .clickable {
-                                irPara("Categorias")
-                            }
-                            .padding(12.dp),
-                        contentAlignment = Alignment.CenterStart
-                    ) {
-                        Text(
-                            categoria,
-                            color = Branco,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 11.sp,
-                            maxLines = 2
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun TituloSecao(
-    titulo: String,
-    subtitulo: String
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column {
-            Text(
-                titulo,
-                color = Branco,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                subtitulo,
-                color = Cinza,
-                fontSize = 10.sp
-            )
-        }
-    }
-}
-
-@Composable
-fun CardDestaque(
-    titulo: String,
-    subtitulo: String,
-    simbolo: String,
-    clicar: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Cartao, RoundedCornerShape(14.dp))
-            .clickable { clicar() }
-            .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(52.dp)
-                .background(
-                    Brush.linearGradient(listOf(Azul, Roxo)),
-                    RoundedCornerShape(12.dp)
-                ),
-            contentAlignment = Alignment.Center
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                simbolo,
+                "TV AO VIVO",
                 color = Branco,
-                fontSize = 25.sp
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
             )
+
+            Spacer(Modifier.weight(1f))
+
+            TextButton(
+                onClick = { irPara("TV ao vivo") },
+                contentPadding = PaddingValues(4.dp)
+            ) {
+                Text("VER TODOS  ›", color = Ciano, fontSize = 9.sp)
+            }
         }
 
-        Spacer(Modifier.width(13.dp))
-
-        Column(Modifier.weight(1f)) {
-            Text(
-                titulo,
-                color = Branco,
-                fontWeight = FontWeight.Bold,
-                fontSize = 13.sp
-            )
-            Text(
-                subtitulo,
-                color = Cinza,
-                fontSize = 10.sp
-            )
+        if (carregando) {
+            Box(
+                Modifier.fillMaxWidth().weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = Ciano)
+            }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 105.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentPadding = PaddingValues(bottom = 5.dp),
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                items(canais.take(18)) { canal ->
+                    CartaoCanal(
+                        canal = canal,
+                        favorito = false,
+                        abrir = { abrirCanal(canal) },
+                        favoritoClick = {}
+                    )
+                }
+            }
         }
 
-        Text(
-            "ASSISTIR  ›",
-            color = Ciano,
-            fontWeight = FontWeight.Bold,
-            fontSize = 10.sp
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "CATEGORIAS",
+                color = Branco,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(Modifier.weight(1f))
+
+            TextButton(
+                onClick = { irPara("Categorias") },
+                contentPadding = PaddingValues(4.dp)
+            ) {
+                Text("VER TODAS  ›", color = Ciano, fontSize = 9.sp)
+            }
+        }
+
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            items(categorias.take(8)) { categoria ->
+                Box(
+                    modifier = Modifier
+                        .width(105.dp)
+                        .height(34.dp)
+                        .background(
+                            Color(0xFF203657),
+                            RoundedCornerShape(8.dp)
+                        )
+                        .clickable {
+                            irPara("Categorias")
+                        }
+                        .padding(horizontal = 8.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Text(
+                        categoria,
+                        color = Branco,
+                        fontSize = 9.sp,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -622,49 +539,56 @@ fun CartaoCanal(
 ) {
     Column(
         modifier = Modifier
-            .width(145.dp)
-            .background(Cartao, RoundedCornerShape(13.dp))
+            .fillMaxWidth()
+            .background(Cartao, RoundedCornerShape(9.dp))
             .clickable { abrir() }
-            .padding(10.dp)
+            .padding(7.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(68.dp)
-                .background(
-                    Brush.linearGradient(
-                        listOf(Color(0xFF18365D), Color(0xFF34215F))
-                    ),
-                    RoundedCornerShape(10.dp)
-                ),
-            contentAlignment = Alignment.Center
+        Row(
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("▶", color = Ciano, fontSize = 27.sp)
-        }
+            Box(
+                modifier = Modifier
+                    .size(29.dp)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(Azul, Roxo)
+                        ),
+                        RoundedCornerShape(7.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("▶", color = Branco, fontSize = 13.sp)
+            }
 
-        Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.width(7.dp))
 
-        Text(
-            canal.nome,
-            color = Branco,
-            fontWeight = FontWeight.Bold,
-            fontSize = 11.sp,
-            maxLines = 1
-        )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    canal.nome,
+                    color = Branco,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 9.sp,
+                    maxLines = 1
+                )
 
-        Text(
-            canal.categoria,
-            color = Cinza,
-            fontSize = 9.sp,
-            maxLines = 1
-        )
+                Text(
+                    canal.categoria,
+                    color = Cinza,
+                    fontSize = 8.sp,
+                    maxLines = 1
+                )
+            }
 
-        if (favorito) {
-            Text(
-                "♥",
-                color = Roxo,
-                modifier = Modifier.clickable { favoritoClick() }
-            )
+            if (favorito) {
+                Text(
+                    "♥",
+                    color = Roxo,
+                    modifier = Modifier.clickable {
+                        favoritoClick()
+                    }
+                )
+            }
         }
     }
 }
@@ -682,11 +606,29 @@ fun TelaCanais(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 18.dp)
+            .padding(horizontal = 12.dp)
     ) {
-        TituloSecao(titulo, "${canais.size} canais")
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                titulo,
+                color = Branco,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
 
-        Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.weight(1f))
+
+            Text(
+                "${canais.size} canais",
+                color = Cinza,
+                fontSize = 10.sp
+            )
+        }
 
         when {
             carregando -> {
@@ -699,60 +641,66 @@ fun TelaCanais(
             }
 
             erro.isNotBlank() -> {
-                Text(erro, color = Color.Red)
+                Text(erro, color = Color.Red, fontSize = 11.sp)
             }
 
             canais.isEmpty() -> {
                 Text(
                     "Nenhum canal encontrado.",
-                    color = Cinza
+                    color = Cinza,
+                    fontSize = 11.sp
                 )
             }
 
             else -> {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(7.dp),
-                    contentPadding = PaddingValues(bottom = 20.dp)
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(minSize = 125.dp),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     items(canais) { canal ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Cartao, RoundedCornerShape(11.dp))
-                                .padding(10.dp),
+                                .background(
+                                    Cartao,
+                                    RoundedCornerShape(9.dp)
+                                )
+                                .padding(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .background(
-                                        Color(0xFF243B62),
-                                        RoundedCornerShape(9.dp)
-                                    )
-                                    .clickable { abrirCanal(canal) },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text("▶", color = Ciano)
-                            }
+                            Text(
+                                "▶",
+                                color = Ciano,
+                                modifier = Modifier.clickable {
+                                    abrirCanal(canal)
+                                }
+                            )
 
-                            Spacer(Modifier.width(11.dp))
+                            Spacer(Modifier.width(7.dp))
 
                             Column(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clickable { abrirCanal(canal) }
+                                    .clickable {
+                                        abrirCanal(canal)
+                                    }
                             ) {
                                 Text(
                                     canal.nome,
                                     color = Branco,
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 12.sp,
+                                    fontSize = 9.sp,
                                     maxLines = 1
                                 )
+
                                 Text(
                                     canal.categoria,
                                     color = Cinza,
-                                    fontSize = 10.sp
+                                    fontSize = 8.sp,
+                                    maxLines = 1
                                 )
                             }
 
@@ -760,12 +708,10 @@ fun TelaCanais(
                                 if (favoritos.contains(canal.endereco))
                                     "♥" else "♡",
                                 color = Roxo,
-                                fontSize = 22.sp,
-                                modifier = Modifier
-                                    .clickable {
-                                        alternarFavorito(canal)
-                                    }
-                                    .padding(7.dp)
+                                fontSize = 17.sp,
+                                modifier = Modifier.clickable {
+                                    alternarFavorito(canal)
+                                }
                             )
                         }
                     }
@@ -790,15 +736,20 @@ fun TelaCategorias(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(18.dp)
+            .padding(12.dp)
     ) {
-        TituloSecao("Categorias", "Escolha o que deseja assistir")
+        Text(
+            "CATEGORIAS",
+            color = Branco,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold
+        )
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(7.dp))
 
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             categorias.forEach { categoria ->
                 FilterChip(
@@ -810,7 +761,7 @@ fun TelaCategorias(
                         )
                     },
                     label = {
-                        Text(categoria, fontSize = 10.sp)
+                        Text(categoria, fontSize = 9.sp)
                     },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = Color(0xFF244C7E),
@@ -821,18 +772,6 @@ fun TelaCategorias(
             }
         }
 
-        Spacer(Modifier.height(12.dp))
-
-        if (categoriaSelecionada.isNotBlank()) {
-            Text(
-                "Canais de $categoriaSelecionada",
-                color = Branco,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(Modifier.height(8.dp))
-        }
-
         val lista = if (categoriaSelecionada.isBlank()) {
             canais
         } else {
@@ -841,24 +780,29 @@ fun TelaCategorias(
             }
         }
 
-        LazyColumn(
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = 125.dp),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             items(lista) { canal ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Cartao, RoundedCornerShape(10.dp))
+                        .background(Cartao, RoundedCornerShape(9.dp))
                         .clickable { abrirCanal(canal) }
-                        .padding(12.dp),
+                        .padding(9.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("▶", color = Ciano)
-                    Spacer(Modifier.width(12.dp))
+                    Text("▶", color = Ciano, fontSize = 12.sp)
+                    Spacer(Modifier.width(8.dp))
                     Text(
                         canal.nome,
                         color = Branco,
-                        fontSize = 12.sp
+                        fontSize = 9.sp,
+                        maxLines = 1
                     )
                 }
             }
@@ -879,15 +823,17 @@ fun TelaBusca(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(18.dp)
+            .padding(horizontal = 12.dp)
     ) {
         OutlinedTextField(
             value = pesquisa,
             onValueChange = mudarPesquisa,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 58.dp),
             singleLine = true,
-            label = { Text("Pesquisar canal") },
-            placeholder = { Text("Digite o nome...") },
+            label = { Text("Pesquisar canal", fontSize = 10.sp) },
+            placeholder = { Text("Digite o nome...", fontSize = 10.sp) },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = Branco,
                 unfocusedTextColor = Branco,
@@ -897,17 +843,19 @@ fun TelaBusca(
             )
         )
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(5.dp))
 
-        TelaCanais(
-            canais = canais,
-            favoritos = favoritos,
-            carregando = carregando,
-            erro = "",
-            abrirCanal = abrirCanal,
-            alternarFavorito = alternarFavorito,
-            titulo = "Resultados da busca"
-        )
+        Box(Modifier.weight(1f)) {
+            TelaCanais(
+                canais = canais,
+                favoritos = favoritos,
+                carregando = carregando,
+                erro = "",
+                abrirCanal = abrirCanal,
+                alternarFavorito = alternarFavorito,
+                titulo = "Resultados"
+            )
+        }
     }
 }
 
@@ -920,23 +868,54 @@ fun TelaPlayer(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .background(Fundo)
+            .padding(horizontal = 10.dp, vertical = 3.dp)
     ) {
-        Text(
-            canal?.nome ?: "Player",
-            color = Branco,
-            fontSize = 19.sp,
-            fontWeight = FontWeight.Bold
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(32.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                canal?.nome ?: "Player",
+                color = Branco,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                modifier = Modifier.weight(1f)
+            )
 
-        Spacer(Modifier.height(10.dp))
+            TextButton(
+                onClick = voltar,
+                contentPadding = PaddingValues(
+                    horizontal = 8.dp,
+                    vertical = 0.dp
+                )
+            ) {
+                Text(
+                    "VOLTAR",
+                    color = Ciano,
+                    fontSize = 10.sp
+                )
+            }
+        }
 
         AndroidView(
             factory = { contexto ->
                 PlayerView(contexto).apply {
                     this.player = player
                     useController = true
+                    controllerShowTimeoutMs = 2500
+                    controllerHideOnTouch = true
+                    setShowBuffering(
+                        PlayerView.SHOW_BUFFERING_WHEN_PLAYING
+                    )
+                    keepScreenOn = true
                 }
+            },
+            update = { view ->
+                view.player = player
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -944,15 +923,35 @@ fun TelaPlayer(
                 .background(Color.Black)
         )
 
-        Spacer(Modifier.height(10.dp))
-
-        Button(
-            onClick = voltar,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Azul
-            )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(24.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Voltar aos canais")
+            Text(
+                "●",
+                color = Ciano,
+                fontSize = 8.sp
+            )
+
+            Spacer(Modifier.width(5.dp))
+
+            Text(
+                "REPRODUZINDO",
+                color = Cinza,
+                fontSize = 8.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(Modifier.weight(1f))
+
+            Text(
+                "MEU IPTV",
+                color = Ciano,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }
@@ -962,15 +961,18 @@ fun TelaConfiguracoes() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp)
+            .padding(15.dp)
     ) {
-        TituloSecao("Configurações", "Preferências do aplicativo")
+        TituloSecao(
+            "Configurações",
+            "Preferências do aplicativo"
+        )
 
-        Spacer(Modifier.height(15.dp))
+        Spacer(Modifier.height(10.dp))
 
         CartaoInformacao("Aparência", "Tema escuro")
         CartaoInformacao("Aplicativo", "MeuIPTV")
-        CartaoInformacao("Versão", "0.2.0")
+        CartaoInformacao("Versão", "0.3.0")
     }
 }
 
@@ -979,28 +981,50 @@ fun TelaSobre() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp),
+            .padding(15.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             "MEU IPTV",
             color = Ciano,
-            fontSize = 30.sp,
+            fontSize = 25.sp,
             fontWeight = FontWeight.Black
         )
 
         Text(
             "Seu entretenimento em um só lugar.",
             color = Cinza,
-            fontSize = 13.sp
+            fontSize = 11.sp
         )
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
 
         Text(
             "Aplicativo de reprodução de canais IPTV.",
-            color = Branco
+            color = Branco,
+            fontSize = 10.sp
+        )
+    }
+}
+
+@Composable
+fun TituloSecao(
+    titulo: String,
+    subtitulo: String
+) {
+    Column {
+        Text(
+            titulo,
+            color = Branco,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            subtitulo,
+            color = Cinza,
+            fontSize = 9.sp
         )
     }
 }
@@ -1013,20 +1037,27 @@ fun CartaoInformacao(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 10.dp),
+            .padding(bottom = 7.dp),
         colors = CardDefaults.cardColors(
             containerColor = Cartao
         ),
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(10.dp)
     ) {
-        Column(Modifier.padding(15.dp)) {
+        Column(Modifier.padding(11.dp)) {
             Text(
                 titulo,
                 color = Ciano,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                fontSize = 11.sp
             )
-            Spacer(Modifier.height(5.dp))
-            Text(descricao, color = Branco)
+
+            Spacer(Modifier.height(3.dp))
+
+            Text(
+                descricao,
+                color = Branco,
+                fontSize = 10.sp
+            )
         }
     }
 }
@@ -1072,4 +1103,3 @@ fun lerPlaylist(texto: String): List<Canal> {
 
     return resultado
 }
-
