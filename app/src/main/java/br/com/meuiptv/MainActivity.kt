@@ -1,5 +1,5 @@
 
-package br.com.meuiptv
+pacote br.com.meuiptv
 
 import android.content.Context
 import android.content.pm.ActivityInfo
@@ -51,26 +51,26 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.net.URL
 
-private val Fundo = Color(0xFF070B16)
-private val Painel = Color(0xFF10182A)
-private val Cartao = Color(0xFF17233A)
-private val Azul = Color(0xFF168BFF)
-private val Ciano = Color(0xFF00D9FF)
-private val Roxo = Color(0xFF873DFF)
-private val Branco = Color(0xFFF5F7FF)
-private val Cinza = Color(0xFF9BA9C0)
+valor privado Fundo = Cor(0xFF070B16)
+val privado Painel = Cor(0xFF10182A)
+valor privado Cartao = Cor(0xFF17233A)
+valor privado Azul = Cor(0xFF168BFF)
+val privado Ciano = Cor (0xFF00D9FF)
+valor privado Roxo = Cor(0xFF873DFF)
+valor privado Branco = Cor(0xFFF5F7FF)
+valor privado Cinza = Cor(0xFF9BA9C0)
 
-private const val LISTA_PADRAO =
+valor const privado LISTA_PADRAO =
     "https://iptv-org.github.io/iptv/index.m3u"
 
-data class Canal(
+classe de dados Canal(
     val nome: String,
     val endereco: String,
-    val categoria: String
+    Val categoria: String
 )
 
-data class MinhaLista(
-    val id: String,
+classe de dados MinhaLista(
+    ID válido: String,
     val nome: String,
     val url: String = "",
     val conteudo: String = ""
@@ -82,8 +82,8 @@ fun codificar(valor: String): String =
         Base64.NO_WRAP
     )
 
-fun decodificar(valor: String): String =
-    try {
+funmhar(valor: String): String =
+    tente {
         String(
             Base64.decode(valor, Base64.NO_WRAP),
             Charsets.UTF_8
@@ -92,13 +92,13 @@ fun decodificar(valor: String): String =
         ""
     }
 
-fun salvarListas(
-    contexto: Context,
-    listas: List<MinhaLista>,
+diversão salvarListas(
+    contexto: Contexto,
+    listas: Lista<MinhaLista>,
     ativa: String
 ) {
     val texto = listas.joinToString("\n") {
-        listOf(
+        listaDe(
             it.id,
             codificar(it.nome),
             codificar(it.url),
@@ -115,16 +115,16 @@ fun salvarListas(
         .apply()
 }
 
-fun carregarListas(contexto: Context): List<MinhaLista> {
-    val preferencias = contexto.getSharedPreferences(
+fun CarregarListas(contexto: Context): List<MinhaLista> {
+    val preferências = contexto.getSharedPreferences(
         "meuiptv",
         Context.MODE_PRIVATE
     )
 
-    val texto = preferencias.getString("minhas_listas", "") ?: ""
+    val texto = preferências.getString("minhas_listas", "") ?: ""
 
     if (texto.isBlank()) {
-        return listOf(
+        retornar listaDe(
             MinhaLista(
                 id = "padrao",
                 nome = "Lista pública",
@@ -134,9 +134,9 @@ fun carregarListas(contexto: Context): List<MinhaLista> {
     }
 
     return texto.lines().mapNotNull { linha ->
-        try {
+        tente {
             val partes = linha.split("|")
-            if (partes.size < 4) return@mapNotNull null
+            se (partes.size < 4) retorne @mapNotNull null
 
             MinhaLista(
                 id = partes[0],
@@ -145,13 +145,13 @@ fun carregarListas(contexto: Context): List<MinhaLista> {
                 conteudo = decodificar(partes[3])
             )
         } catch (e: Exception) {
-            null
+            nulo
         }
     }
 }
 
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
+classe MainActivity : ComponentActivity() {
+    sobrescrever fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         requestedOrientation =
@@ -165,52 +165,52 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MeuIPTV() {
-    val contexto = LocalContext.current
-    val escopo = rememberCoroutineScope()
+    val contexto = LocalContext.atual
+    val escopo = lembrarCoroutineScope()
 
-    val preferencias = remember {
+    val preferências = lembre-se {
         contexto.getSharedPreferences("meuiptv", Context.MODE_PRIVATE)
     }
 
-    var tela by remember { mutableStateOf("Início") }
-    var pesquisa by remember { mutableStateOf("") }
-    var categoriaSelecionada by remember { mutableStateOf("") }
-    var canalAtual by remember { mutableStateOf<Canal?>(null) }
+    var tela by Remember { mutableStateOf("Início") }
+    var pesquisa por lembre-se { mutableStateOf("") }
+    var categorizSelecionada by remember { mutableStateOf("") }
+    var canalAtual por remember { mutableStateOf<Canal?>(null) }
 
-    var listas by remember {
+    var listas por remember {
         mutableStateOf(carregarListas(contexto))
     }
 
-    var listaAtivaId by remember {
+    var listaAtivaId por lembrar {
         mutableStateOf(
-            preferencias.getString("lista_ativa", "padrao") ?: "padrao"
+            preferências.getString("lista_ativa", "padrão") ?: "padrão"
         )
     }
 
-    var canais by remember { mutableStateOf(listOf<Canal>()) }
-    var carregando by remember { mutableStateOf(true) }
-    var erro by remember { mutableStateOf("") }
+    var canais por remember { mutableStateOf(listOf<Canal>()) }
+    var carregando por lembre-se { mutableStateOf(true) }
+    var erro por remember { mutableStateOf("") }
 
-    var favoritos by remember {
+    var favoritos por remember {
         mutableStateOf(
-            preferencias.getStringSet("favoritos", emptySet())
+            preferências.getStringSet("favoritos", emptySet())
                 ?.toSet() ?: emptySet()
         )
     }
 
-    var ultimoCanal by remember {
+    var ultimoCanal por remember {
         mutableStateOf(
-            preferencias.getString("ultimo_canal", "") ?: ""
+            preferências.getString("ultimo_canal", "") ?: ""
         )
     }
 
-    var urlNova by remember { mutableStateOf("") }
-    var nomeNova by remember { mutableStateOf("") }
+    var urlNova por remember { mutableStateOf("") }
+    var nomeNova por remember { mutableStateOf("") }
 
     val listaAtiva = listas.find { it.id == listaAtivaId }
         ?: listas.firstOrNull()
 
-    val player = remember {
+    val player = lembre-se {
         ExoPlayer.Builder(contexto).build()
     }
 
@@ -244,9 +244,9 @@ fun MeuIPTV() {
         tela = "TV ao vivo"
     }
 
-    fun importarArquivo(uri: Uri) {
-        escopo.launch {
-            try {
+    divertido importarArquivo(uri: Uri) {
+        .lançar {
+            tente {
                 val conteudo = withContext(Dispatchers.IO) {
                     contexto.contentResolver.openInputStream(uri)
                         ?.bufferedReader()
@@ -269,7 +269,7 @@ fun MeuIPTV() {
                 val nova = MinhaLista(
                     id = System.currentTimeMillis().toString(),
                     nome = nomeArquivo,
-                    conteudo = conteudo
+                    conteúdo = conteúdo
                 )
 
                 atualizarListas(listas + nova, nova.id)
@@ -281,13 +281,13 @@ fun MeuIPTV() {
         }
     }
 
-    val seletorArquivo = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
+    val selecionarArquivo = rememberLauncherForActivityResult(
+        contrato = ActivityResultContracts.OpenDocument()
     ) { uri ->
-        if (uri != null) importarArquivo(uri)
+        se (uri != null) importarArquivo(uri)
     }
 
-    LaunchedEffect(
+    Efeito de lançamento(
         listaAtiva?.id,
         listaAtiva?.url,
         listaAtiva?.conteudo
@@ -296,7 +296,7 @@ fun MeuIPTV() {
         erro = ""
         canais = emptyList()
 
-        try {
+        tente {
             val texto = withContext(Dispatchers.IO) {
                 if (!listaAtiva?.conteudo.isNullOrBlank()) {
                     listaAtiva!!.conteudo
@@ -322,18 +322,18 @@ fun MeuIPTV() {
             erro = "Erro ao carregar a lista. Verifique o endereço ou a internet."
         }
 
-        carregando = false
+        Carregando = false
     }
 
     fun abrirCanal(canal: Canal) {
         canalAtual = canal
         ultimoCanal = canal.nome
 
-        preferencias.edit()
+        preferências.edit()
             .putString("ultimo_canal", canal.nome)
             .apply()
 
-        tela = "Player"
+        tela = "Jogador"
     }
 
     fun alternarFavorito(canal: Canal) {
@@ -347,13 +347,13 @@ fun MeuIPTV() {
 
         favoritos = novos
 
-        preferencias.edit()
+        preferências.edit()
             .putStringSet("favoritos", novos)
             .apply()
     }
 
     LaunchedEffect(tela, canalAtual) {
-        if (tela == "Player" && canalAtual != null) {
+        se (tela == "Player" && canalAtual != null) {
             player.setMediaItem(
                 MediaItem.fromUri(canalAtual!!.endereco)
             )
@@ -365,32 +365,32 @@ fun MeuIPTV() {
     }
 
     MaterialTheme {
-        Row(
-            Modifier
+        Linha(
+            Modificador
                 .fillMaxSize()
                 .background(Fundo)
         ) {
             MenuLateral(tela) { tela = it }
 
-            Column(
-                Modifier
+            Coluna(
+                Modificador
                     .weight(1f)
                     .fillMaxHeight()
             ) {
-                Cabecalho(tela)
+                Cabecão(tela)
 
                 Crossfade(
                     targetState = tela,
                     animationSpec = tween(280),
-                    label = "transicaoTelas"
+                    rótulo = "transicaoTelas"
                 ) { telaAtual ->
-                    when (telaAtual) {
+                    quando (telaAtual) {
                         "Início" -> TelaInicio(
                             canais,
                             ultimoCanal,
                             carregando,
                             { abrirCanal(it) },
-                            { tela = it }
+                            { tela = isso }
                         )
 
                         "TV ao vivo" -> TelaCanais(
@@ -421,9 +421,9 @@ fun MeuIPTV() {
                             "Meus favoritos"
                         )
 
-                        "Buscar" -> TelaBusca(
+                        "Buscar" -> TelaBuscar(
                             pesquisa,
-                            { pesquisa = it },
+                            { pesquisa = isso },
                             canais.filter {
                                 it.nome.contains(pesquisa, true)
                             },
@@ -435,7 +435,7 @@ fun MeuIPTV() {
 
                         "Player" -> TelaPlayer(
                             canalAtual,
-                            player
+                            jogador
                         ) {
                             tela = "TV ao vivo"
                         }
@@ -449,21 +449,21 @@ fun MeuIPTV() {
                             mudarNome = { nomeNova = it },
                             adicionarUrl = { adicionarListaUrl() },
                             importar = {
-                                seletorArquivo.launch(
+                                SelecionarArquivo.launch(
                                     arrayOf(
                                         "application/x-mpegURL",
                                         "audio/x-mpegurl",
                                         "application/octet-stream",
-                                        "text/plain",
+                                        "texto/simples",
                                         "*/*"
                                     )
                                 )
                             },
-                            selecionar = { id ->
+                            pe = { id ->
                                 atualizarListas(listas, id)
                                 tela = "TV ao vivo"
                             },
-                            excluir = { id ->
+                            bem = { id ->
                                 val novas = listas.filter { it.id != id }
 
                                 if (novas.isEmpty()) {
@@ -475,8 +475,8 @@ fun MeuIPTV() {
                                     atualizarListas(listOf(padrao), padrao.id)
                                 } else {
                                     val novaAtiva =
-                                        if (id == listaAtivaId) novas.first().id
-                                        else listaAtivaId
+                                        se (id == listaAtivaId) novas.primeiro().id
+                                        senão listaAtivaId
 
                                     atualizarListas(novas, novaAtiva)
                                 }
@@ -484,7 +484,7 @@ fun MeuIPTV() {
                             erro = erro
                         )
 
-                        "Configurações" -> TelaConfiguracoes()
+                        "Configurações" -> TelaConfigurações()
                         "Sobre" -> TelaSobre()
                     }
                 }
@@ -494,62 +494,62 @@ fun MeuIPTV() {
 }
 
 @Composable
-fun MenuLateral(
+MenuLateral(
     tela: String,
-    selecionar: (String) -> Unit
+    —: (String) -> Unidade
 ) {
-    val opcoes = listOf(
-        "Início" to "⌂",
-        "TV ao vivo" to "▣",
-        "Minhas listas" to "▤",
-        "Categorias" to "▦",
-        "Favoritos" to "♥",
-        "Buscar" to "⌕",
-        "Configurações" to "⚙",
-        "Sobre" to "ⓘ"
+    val opcoes = listaDe(
+        "Início" para "⌂",
+        "TV ao vivo" para "▣",
+        "Minhas listas" para "▤",
+        "Categorias" para "▦",
+        "Favoritos" para "♥",
+        "Buscar" para "⌕",
+        "Configurações" para "⚙",
+        "Sobre" para "ⓘ"
     )
 
-    Column(
-        Modifier
+    Coluna(
+        Modificador
             .width(76.dp)
             .fillMaxHeight()
             .background(Painel)
             .padding(vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        AlinhamentoHorizontal = Alinhamento.CentralizarHorizontalmente
     ) {
-        Text("MEU", color = Branco, fontSize = 14.sp, fontWeight = FontWeight.Black)
-        Text("IPTV", color = Ciano, fontSize = 14.sp, fontWeight = FontWeight.Black)
+        Texto("MEU", cor = Branco, tamanhoDaFonte = 14.sp, pesoDaFonte = PesoDaFonte.Preto)
+        Texto("IPTV", cor = Ciano, tamanhoDaFonte = 14.sp, pesoDaFonte = PesoDaFonte.Preto)
 
         Spacer(Modifier.height(9.dp))
 
         opcoes.forEach { opcao ->
             val selecionado = tela == opcao.first
-            val escala by animateFloatAsState(
+            val escala por animateFloatAsState(
                 targetValue = if (selecionado) 1.07f else 1f,
                 animationSpec = spring(stiffness = 350f),
-                label = "menuEscala"
+                rótulo = "menuEscala"
             )
 
-            Column(
-                Modifier
+            Coluna(
+                Modificador
                     .fillMaxWidth()
                     .scale(escala)
                     .padding(horizontal = 4.dp, vertical = 2.dp)
                     .background(
                         if (selecionado) Color(0xFF203B65)
-                        else Color.Transparent,
+                        Caso contrário, Color.Transparent,
                         RoundedCornerShape(8.dp)
                     )
-                    .clickable { selecionar(opcao.first) }
+                    .clicável { selecionar(opcao.first) }
                     .padding(vertical = 5.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                AlinhamentoHorizontal = Alinhamento.CentralizarHorizontalmente
             ) {
-                Text(
+                Texto(
                     opcao.second,
                     color = if (selecionado) Ciano else Cinza,
-                    fontSize = 17.sp
+                    tamanho da fonte = 17.sp
                 )
-                Text(
+                Texto(
                     opcao.first,
                     color = if (selecionado) Branco else Cinza,
                     fontSize = 7.sp,
@@ -559,42 +559,42 @@ fun MenuLateral(
         }
 
         Spacer(Modifier.weight(1f))
-        Text("0.5.0", color = Cinza, fontSize = 8.sp)
+        Texto("0.5.0", cor = Cinza, tamanho da fonte = 8.sp)
     }
 }
 
 @Composable
 fun Cabecalho(tela: String) {
-    Row(
-        Modifier
+    Linha(
+        Modificador
             .fillMaxWidth()
             .height(40.dp)
             .padding(horizontal = 13.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVerticalmente
     ) {
-        Text(tela, color = Branco, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Texto(tela, cor = Branco, tamanhoDaFonte = 15.sp, pesoDaFonte = PesoDaFonte.Negrito)
         Spacer(Modifier.weight(1f))
-        Text("MEU", color = Branco, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-        Text("IPTV", color = Ciano, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Texto("MEU", cor = Branco, tamanhoDaFonte = 11.sp, pesoDaFonte = PesoDaFonte.Negrito)
+        Texto("IPTV", cor = Ciano, tamanhoDaFonte = 11.sp, pesoDaFonte = PesoDaFonte.Negrito)
     }
 }
 
 @Composable
-fun TelaMinhasListas(
-    listas: List<MinhaLista>,
+divertido TelaMinhasListas(
+    listas: Lista<MinhaLista>,
     listaAtivaId: String,
     urlNova: String,
-    mudarUrl: (String) -> Unit,
+    mudarUrl: (String) -> Unidade,
     nomeNova: String,
     mudarNome: (String) -> Unit,
-    adicionarUrl: () -> Unit,
-    importar: () -> Unit,
-    selecionar: (String) -> Unit,
-    excluir: (String) -> Unit,
+    adicionarUrl: () -> Unidade,
+    : () -> Unidade,
+    : (String) -> Unidade,
+    : (String) -> Unidade,
     erro: String
 ) {
-    Column(
-        Modifier
+    Coluna(
+        Modificador
             .fillMaxSize()
             .padding(horizontal = 13.dp, vertical = 5.dp)
     ) {
@@ -602,35 +602,35 @@ fun TelaMinhasListas(
 
         Spacer(Modifier.height(5.dp))
 
-        Row(
+        Linha(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Button(
+            Botão(
                 onClick = importar,
-                colors = ButtonDefaults.buttonColors(containerColor = Azul),
+                cores = ButtonDefaults.buttonColors(containerColor = Azul),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp)
             ) {
                 Text("＋ IMPORTAR ARQUIVO", fontSize = 9.sp)
             }
 
-            OutlinedButton(
+            BotãoContornado(
                 onClick = adicionarUrl,
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp)
             ) {
-                Text("ADICIONAR URL", fontSize = 9.sp)
+                Text("URL ADICIONAR", fontSize = 9.sp)
             }
         }
 
         Spacer(Modifier.height(5.dp))
 
         OutlinedTextField(
-            value = nomeNova,
+            valor = nomeNova,
             onValueChange = mudarNome,
-            modifier = Modifier.fillMaxWidth(),
+            modificador = Modificador.preencherLarguraMáxima(),
             singleLine = true,
             label = { Text("Nome da lista (opcional)", fontSize = 10.sp) },
-            colors = OutlinedTextFieldDefaults.colors(
+            cores = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = Branco,
                 unfocusedTextColor = Branco,
                 focusedBorderColor = Ciano,
@@ -639,13 +639,13 @@ fun TelaMinhasListas(
         )
 
         OutlinedTextField(
-            value = urlNova,
+            valor = urlNova,
             onValueChange = mudarUrl,
-            modifier = Modifier.fillMaxWidth(),
+            modificador = Modificador.preencherLarguraMáxima(),
             singleLine = true,
             label = { Text("Endereço da lista M3U", fontSize = 10.sp) },
             placeholder = { Text("https://servidor/lista.m3u", fontSize = 10.sp) },
-            colors = OutlinedTextFieldDefaults.colors(
+            cores = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = Branco,
                 unfocusedTextColor = Branco,
                 focusedBorderColor = Ciano,
@@ -654,21 +654,21 @@ fun TelaMinhasListas(
         )
 
         if (erro.isNotBlank()) {
-            Text(erro, color = Color(0xFFFF7777), fontSize = 9.sp)
+            Texto(erro, cor = Cor(0xFFFF7777), tamanhoDaFonte = 9.sp)
         }
 
         Spacer(Modifier.height(8.dp))
 
-        Text("LISTAS SALVAS", color = Ciano, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        Texto("LISTAS SALVAS", cor = Ciano, tamanho da fonte = 10.sp, peso da fonte = Peso da fonte.Negrito)
 
         Spacer(Modifier.height(5.dp))
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(listas, key = { it.id }) { lista ->
+            itens(listas, key = { it.id }) { lista ->
                 val ativa = lista.id == listaAtivaId
 
-                Row(
-                    Modifier
+                Linha(
+                    Modificador
                         .fillMaxWidth()
                         .animateContentSize()
                         .background(
@@ -676,30 +676,30 @@ fun TelaMinhasListas(
                             RoundedCornerShape(9.dp)
                         )
                         .padding(9.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVerticalmente
                 ) {
-                    Column(
+                    Coluna(
                         Modifier.weight(1f).clickable { selecionar(lista.id) }
                     ) {
-                        Text(lista.nome, color = Branco, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        Text(
+                        Texto(lista.nome, cor = Branco, tamanhoDaFonte = 11.sp, pesoDaFonte = PesoDaFonte.Negrito)
+                        Texto(
                             if (lista.conteudo.isNotBlank()) "Arquivo importado" else lista.url,
-                            color = Cinza,
+                            cor = Cinza,
                             fontSize = 8.sp,
                             maxLines = 1
                         )
                     }
 
                     if (ativa) {
-                        Text("ATIVA", color = Ciano, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Texto("ATIVA", cor = Ciano, tamanhoDaFonte = 9.sp, pesoDaFonte = PesoDaFonte.Negrito)
                     } else {
                         TextButton(onClick = { selecionar(lista.id) }) {
-                            Text("USAR", color = Ciano, fontSize = 9.sp)
+                            Texto("USAR", cor = Ciano, tamanho da fonte = 9.sp)
                         }
                     }
 
                     TextButton(onClick = { excluir(lista.id) }) {
-                        Text("EXCLUIR", color = Color(0xFFFF7777), fontSize = 8.sp)
+                        Texto("EXCLUIR", cor = Cor(0xFFFF7777), tamanho da fonte = 8.sp)
                     }
                 }
             }
@@ -709,67 +709,67 @@ fun TelaMinhasListas(
 
 @Composable
 fun TelaInicio(
-    canais: List<Canal>,
+    canais: Lista<Canal>,
     ultimoCanal: String,
-    carregando: Boolean,
-    abrirCanal: (Canal) -> Unit,
-    irPara: (String) -> Unit
+    Carregando: Booleano,
+    abrirCanal: (Canal) -> Unidade,
+    irPara: (String) -> Unidade
 ) {
-    val ultimo = canais.find { it.nome == ultimoCanal }
+    val último = canais.find { it.nome == últimoCanal }
     val categorias = canais.map { it.categoria }.distinct().sorted().take(8)
 
-    Column(
-        Modifier
+    Coluna(
+        Modificador
             .fillMaxSize()
             .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
-        AnimatedVisibility(
-            visible = ultimo != null,
+        Visibilidade Animada(
+            visível = último != nulo,
             enter = fadeIn() + slideInVertically { -it / 3 },
             exit = fadeOut()
         ) {
-            Row(
-                Modifier
+            Linha(
+                Modificador
                     .fillMaxWidth()
                     .background(Cartao, RoundedCornerShape(8.dp))
-                    .clickable { ultimo?.let { abrirCanal(it) } }
+                    .clickable { último?.let { abrirCanal(it) } }
                     .padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVerticalmente
             ) {
-                Text("▶", color = Ciano)
+                Texto("▶", cor = Ciano)
                 Spacer(Modifier.width(8.dp))
-                Text(
+                Texto(
                     "Continuar: ${ultimo?.nome ?: ""}",
-                    color = Branco,
+                    cor = Branco,
                     fontSize = 10.sp,
-                    modifier = Modifier.weight(1f)
+                    modificador = Modificador.peso(1f)
                 )
                 Text("ASSISTIR", color = Ciano, fontSize = 9.sp)
             }
         }
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("TV AO VIVO", color = Branco, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Linha(alinhamentoVertical = Alinhamento.CentralizarVerticalmente) {
+            Texto("TV AO VIVO", cor = Branco, tamanho da fonte = 13.sp, peso da fonte = Peso da fonte.Negrito)
             Spacer(Modifier.weight(1f))
             TextButton(onClick = { irPara("TV ao vivo") }) {
-                Text("VER TODOS ›", color = Ciano, fontSize = 9.sp)
+                Texto("VER TODOS ›", cor = Ciano, tamanho da fonte = 9.sp)
             }
         }
 
         if (carregando) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = Ciano)
+                IndicadorDeProgressoCircular(cor = Ciano)
             }
         } else {
             LazyRow(
-                modifier = Modifier.weight(1f),
+                modificador = Modificador.peso(1f),
                 horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                items(canais.take(20), key = { it.endereco }) { canal ->
-                    AnimatedVisibility(
-                        visible = true,
+                itens(canais.take(20), key = { it.endereco }) { canal ->
+                    Visibilidade Animada(
+                        visível = verdadeiro,
                         enter = fadeIn(tween(350)) +
-                            slideInVertically(
+                            deslizarVerticalmente(
                                 initialOffsetY = { it / 4 },
                                 animationSpec = tween(350)
                             )
@@ -780,10 +780,10 @@ fun TelaInicio(
             }
         }
 
-        Text("CATEGORIAS", color = Branco, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Texto("CATEGORIAS", cor = Branco, tamanhoDaFonte = 12.sp, pesoDaFonte = PesoDaFonte.Negrito)
 
         LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            items(categorias) { categoria ->
+            itens(categorias) { categoria ->
                 CartaoCategoria(categoria) {
                     irPara("Categorias")
                 }
@@ -793,107 +793,107 @@ fun TelaInicio(
 }
 
 @Composable
-fun CartaoCategoria(
+divertido CartaoCategoria(
     categoria: String,
-    clicar: () -> Unit
+    clicar: () -> Unidade
 ) {
-    var selecionado by remember { mutableStateOf(false) }
+    var selecionada por Remember { mutableStateOf(false) }
 
-    val cor by animateColorAsState(
+    val cor por animateColorAsState(
         targetValue = if (selecionado) Azul else Cartao,
         animationSpec = tween(250),
-        label = "corCategoria"
+        rótulo = "corCategoria"
     )
 
-    val escala by animateFloatAsState(
+    val escala por animateFloatAsState(
         targetValue = if (selecionado) 1.06f else 1f,
         animationSpec = spring(stiffness = 350f),
-        label = "escalaCategoria"
+        rótulo = "escalaCategoria"
     )
 
-    Box(
-        Modifier
+    Caixa(
+        Modificador
             .width(105.dp)
             .height(36.dp)
             .scale(escala)
             .background(cor, RoundedCornerShape(8.dp))
-            .clickable {
-                selecionado = !selecionado
+            .clicável {
+                Selecionado = !selecionado
                 clicar()
             }
             .padding(7.dp),
         contentAlignment = Alignment.CenterStart
     ) {
-        Text(categoria, color = Branco, fontSize = 9.sp, maxLines = 1)
+        Texto(categoria, cor = Branco, tamanhoDaFonte = 9.sp, linhasMáximas = 1)
     }
 }
 
 @Composable
-fun CartaoCanal(
+divertido CartaoCanal(
     canal: Canal,
-    favorito: Boolean,
-    abrir: () -> Unit,
-    favoritoClick: () -> Unit
+    favorito: Booleano,
+    abrir: () -> Unidade,
+    favoritoClick: () -> Unidade
 ) {
-    var pressionado by remember { mutableStateOf(false) }
+    var botões por lembrar { mutableStateOf(false) }
 
-    val escala by animateFloatAsState(
-        targetValue = if (pressionado) 0.94f else 1f,
+    val escala por animateFloatAsState(
+        valorAlvo = se (pressionado) 0,94f senão 1f,
         animationSpec = spring(
-            dampingRatio = 0.55f,
-            stiffness = 400f
+            Taxa de amortecimento = 0,55f,
+            rigidez = 400f
         ),
-        label = "escalaCartao"
+        rótulo = "escalaCartão"
     )
 
-    Column(
-        Modifier
+    Coluna(
+        Modificador
             .width(145.dp)
             .scale(escala)
             .background(Cartao, RoundedCornerShape(12.dp))
-            .clickable {
-                pressionado = true
+            .clicável {
+                = verdadeiro
                 abrir()
             }
             .padding(8.dp)
             .animateContentSize()
     ) {
-        Box(
-            Modifier
+        Caixa(
+            Modificador
                 .fillMaxWidth()
                 .height(55.dp)
                 .background(
                     Brush.linearGradient(
-                        listOf(
-                            Color(0xFF087BFF),
-                            Color(0xFF702BDB),
-                            Color(0xFF00CFFF)
+                        listaDe(
+                            Cor (0xFF087BFF),
+                            Cor (0xFF702BDB),
+                            Cor (0xFF00CFFF)
                         )
                     ),
                     RoundedCornerShape(9.dp)
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Text("▶", color = Branco, fontSize = 25.sp)
+            Texto("▶", cor = Branco, tamanho da fonte = 25.sp)
         }
 
         Spacer(Modifier.height(7.dp))
 
-        Text(
+        Texto(
             canal.nome,
-            color = Branco,
+            cor = Branco,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1
         )
 
-        Text(canal.categoria, color = Cinza, fontSize = 8.sp, maxLines = 1)
+        Texto(canal.categoria, cor = Cinza, tamanhoDaFonte = 8.sp, linhasMáximas = 1)
 
         if (favorito) {
-            Text(
+            Texto(
                 "♥",
-                color = Roxo,
-                modifier = Modifier.clickable { favoritoClick() }
+                cor = Roxo,
+                modificador = Modificador.clicável { favoritoClick() }
             )
         }
     }
@@ -901,60 +901,60 @@ fun CartaoCanal(
 
 @Composable
 fun TelaCanais(
-    canais: List<Canal>,
+    canais: Lista<Canal>,
     favoritos: Set<String>,
-    carregando: Boolean,
+    Carregando: Booleano,
     erro: String,
-    abrirCanal: (Canal) -> Unit,
-    alternarFavorito: (Canal) -> Unit,
-    titulo: String = "Canais disponíveis"
+    abrirCanal: (Canal) -> Unidade,
+    alternarFavorito: (Canal) -> Unidade,
+    título: String = "Canais disponíveis"
 ) {
-    Column(
+    Coluna(
         Modifier.fillMaxSize().padding(horizontal = 12.dp)
     ) {
-        Row(
+        Linha(
             Modifier.fillMaxWidth().padding(vertical = 5.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVerticalmente
         ) {
-            Text(titulo, color = Branco, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Texto(título, cor = Branco, tamanhoDaFonte = 13.sp, pesoDaFonte = PesoDaFonte.Negrito)
             Spacer(Modifier.weight(1f))
             Text("${canais.size} canais", color = Cinza, fontSize = 9.sp)
         }
 
-        when {
+        quando {
             carregando -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = Ciano)
+                IndicadorDeProgressoCircular(cor = Ciano)
             }
 
-            erro.isNotBlank() -> Text(erro, color = Color.Red, fontSize = 10.sp)
+            erro.isNotBlank() -> Texto(erro, cor = Color.Red, tamanhoDaFonte = 10.sp)
 
             canais.isEmpty() -> Text("Nenhum canal encontrado.", color = Cinza)
 
-            else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(canais, key = { it.endereco }) { canal ->
-                    AnimatedVisibility(
-                        visible = true,
+            senão -> LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                itens(canais, key = { it.endereco }) { canal ->
+                    Visibilidade Animada(
+                        visível = verdadeiro,
                         enter = fadeIn(tween(250)) +
-                            slideInVertically { it / 5 }
+                            deslizarVerticalmente { it / 5 }
                     ) {
-                        Row(
-                            Modifier
+                        Linha(
+                            Modificador
                                 .fillMaxWidth()
                                 .background(Cartao, RoundedCornerShape(8.dp))
                                 .padding(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVerticalmente
                         ) {
-                            Text("▶", color = Ciano, modifier = Modifier.clickable { abrirCanal(canal) })
+                            Texto("▶", cor = Ciano, modificador = Modificador.clicável { abrirCanal(canal) })
                             Spacer(Modifier.width(8.dp))
-                            Column(Modifier.weight(1f).clickable { abrirCanal(canal) }) {
-                                Text(canal.nome, color = Branco, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                                Text(canal.categoria, color = Cinza, fontSize = 8.sp)
+                            Coluna(Modificador.peso(1f).clicável { abrirCanal(canal) }) {
+                                Texto(canal.nome, cor = Branco, tamanhoDaFonte = 10.sp, pesoDaFonte = PesoDaFonte.Negrito, linhasMáximas = 1)
+                                Texto(canal.categoria, cor = Cinza, tamanho da fonte = 8.sp)
                             }
-                            Text(
+                            Texto(
                                 if (favoritos.contains(canal.endereco)) "♥" else "♡",
-                                color = Roxo,
+                                cor = Roxo,
                                 fontSize = 18.sp,
-                                modifier = Modifier.clickable { alternarFavorito(canal) }
+                                modificador = Modificador.clicável { alternarFavorito(canal) }
                             )
                         }
                     }
@@ -965,30 +965,30 @@ fun TelaCanais(
 }
 
 @Composable
-fun TelaCategorias(
-    canais: List<Canal>,
+Tela divertidaCategorias(
+    canais: Lista<Canal>,
     categoriaSelecionada: String,
-    selecionarCategoria: (String) -> Unit,
-    abrirCanal: (Canal) -> Unit
+    selecioneCategoria: (String) -> Unidade,
+    abrirCanal: (Canal) -> Unidade
 ) {
     val categorias = canais.map { it.categoria }.distinct().sorted()
 
     Column(Modifier.fillMaxSize().padding(12.dp)) {
-        Text("CATEGORIAS", color = Branco, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Texto("CATEGORIAS", cor = Branco, tamanhoDaFonte = 13.sp, pesoDaFonte = PesoDaFonte.Negrito)
 
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()),
+        Linha(
+            Modificador.horizontalScroll(lembrarEstadoDeRolagem()),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             categorias.forEach { categoria ->
                 FilterChip(
-                    selected = categoriaSelecionada == categoria,
+                    selecionado = categoriaSelecionada == categoria,
                     onClick = {
-                        selecionarCategoria(
+                        Selecionar Categoria(
                             if (categoriaSelecionada == categoria) "" else categoria
                         )
                     },
-                    label = { Text(categoria, fontSize = 9.sp) }
+                    rótulo = { Texto(categoria, tamanhoDaFonte = 9.sp) }
                 )
             }
         }
@@ -997,18 +997,18 @@ fun TelaCategorias(
         else canais.filter { it.categoria == categoriaSelecionada }
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            items(lista, key = { it.endereco }) { canal ->
-                Row(
-                    Modifier
+            itens(lista, key = { it.endereco }) { canal ->
+                Linha(
+                    Modificador
                         .fillMaxWidth()
                         .background(Cartao, RoundedCornerShape(8.dp))
                         .clickable { abrirCanal(canal) }
                         .padding(9.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVerticalmente
                 ) {
-                    Text("▶", color = Ciano)
+                    Texto("▶", cor = Ciano)
                     Spacer(Modifier.width(8.dp))
-                    Text(canal.nome, color = Branco, fontSize = 10.sp)
+                    Texto(canal.nome, cor = Branco, tamanho da fonte = 10.sp)
                 }
             }
         }
@@ -1016,23 +1016,23 @@ fun TelaCategorias(
 }
 
 @Composable
-fun TelaBusca(
+telaBusca(
     pesquisa: String,
-    mudarPesquisa: (String) -> Unit,
-    canais: List<Canal>,
+    mudarPesquisa: (String) -> Unidade,
+    canais: Lista<Canal>,
     favoritos: Set<String>,
-    carregando: Boolean,
-    abrirCanal: (Canal) -> Unit,
-    alternarFavorito: (Canal) -> Unit
+    Carregando: Booleano,
+    abrirCanal: (Canal) -> Unidade,
+    alternarFavorito: (Canal) -> Unidade
 ) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+    Coluna(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         OutlinedTextField(
-            value = pesquisa,
+            valor = pesquisa,
             onValueChange = mudarPesquisa,
-            modifier = Modifier.fillMaxWidth(),
+            modificador = Modificador.preencherLarguraMáxima(),
             singleLine = true,
             label = { Text("Pesquisar canal") },
-            colors = OutlinedTextFieldDefaults.colors(
+            cores = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = Branco,
                 unfocusedTextColor = Branco,
                 focusedBorderColor = Ciano,
@@ -1045,8 +1045,8 @@ fun TelaBusca(
             favoritos,
             carregando,
             "",
-            abrirCanal,
-            alternarFavorito,
+            AbrirCanal,
+            AlternarFavorito,
             "Resultados"
         )
     }
@@ -1055,35 +1055,35 @@ fun TelaBusca(
 @Composable
 fun TelaPlayer(
     canal: Canal?,
-    player: ExoPlayer,
-    voltar: () -> Unit
+    Player: ExoPlayer,
+    voltar: () -> Unidade
 ) {
-    Column(
-        Modifier
+    Coluna(
+        Modificador
             .fillMaxSize()
             .background(Fundo)
             .padding(horizontal = 10.dp, vertical = 3.dp)
     ) {
-        Row(
+        Linha(
             Modifier.fillMaxWidth().height(32.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVerticalmente
         ) {
-            Text(
+            Texto(
                 canal?.nome ?: "Player",
-                color = Branco,
+                cor = Branco,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
+                modificador = Modificador.peso(1f),
                 maxLines = 1
             )
 
             TextButton(onClick = voltar) {
-                Text("VOLTAR", color = Ciano, fontSize = 10.sp)
+                Texto("VOLTAR", cor = Ciano, tamanho da fonte = 10.sp)
             }
         }
 
         AndroidView(
-            factory = { contexto ->
+            fábrica = { contexto ->
                 PlayerView(contexto).apply {
                     this.player = player
                     useController = true
@@ -1093,62 +1093,62 @@ fun TelaPlayer(
                     keepScreenOn = true
                 }
             },
-            update = { it.player = player },
-            modifier = Modifier.fillMaxWidth().weight(1f).background(Color.Black)
+            atualização = { it.player = player },
+            modificador = Modifier.fillMaxWidth().weight(1f).background(Color.Black)
         )
 
-        Row(
+        Linha(
             Modifier.fillMaxWidth().height(23.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVerticalmente
         ) {
             Text("● REPRODUZINDO", color = Cinza, fontSize = 8.sp)
             Spacer(Modifier.weight(1f))
-            Text("MEU IPTV", color = Ciano, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            Texto("MEU IPTV", cor = Ciano, tamanhoDaFonte = 9.sp, pesoDaFonte = PesoDaFonte.Negrito)
         }
     }
 }
 
 @Composable
-fun TelaConfiguracoes() {
+fun TelaConfigurações() {
     Column(Modifier.fillMaxSize().padding(15.dp)) {
         TituloSecao("Configurações", "Preferências do aplicativo")
         Spacer(Modifier.height(10.dp))
-        CartaoInformacao("Aparência", "Tema escuro")
+        CartaInformacao("Aparência", "Tema escuro")
         CartaoInformacao("Aplicativo", "MeuIPTV")
-        CartaoInformacao("Versão", "0.5.0")
+        CartaInformacao("Versão", "0.5.0")
     }
 }
 
 @Composable
 fun TelaSobre() {
-    Column(
+    Coluna(
         Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        AlinhamentoHorizontal = Alinhamento.CentralizarHorizontalmente
     ) {
-        Text("MEU IPTV", color = Ciano, fontSize = 25.sp, fontWeight = FontWeight.Black)
+        Texto("MEU IPTV", cor = Ciano, tamanho da fonte = 25.sp, peso da fonte = Peso da fonte.Preto)
         Text("Seu entretenimento em um só lugar.", color = Cinza, fontSize = 11.sp)
         Text("Aplicativo de reprodução de canais IPTV.", color = Branco, fontSize = 10.sp)
     }
 }
 
 @Composable
-fun TituloSecao(titulo: String, subtitulo: String) {
-    Column {
-        Text(titulo, color = Branco, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        Text(subtitulo, color = Cinza, fontSize = 9.sp)
+divertido TituloSecao(título: String, subtitulo: String) {
+    Coluna {
+        Texto(título, cor = Branco, tamanhoDaFonte = 14.sp, pesoDaFonte = PesoDaFonte.Negrito)
+        Texto(subtítulo, cor = Cinza, tamanho da fonte = 9.sp)
     }
 }
 
 @Composable
-fun CartaoInformacao(titulo: String, descricao: String) {
-    Card(
+fun CartaoInformacao(título: String, descrição: String) {
+    Cartão(
         Modifier.fillMaxWidth().padding(bottom = 7.dp),
-        colors = CardDefaults.cardColors(containerColor = Cartao)
+        cores = CardDefaults.cardColors(containerColor = Cartao)
     ) {
-        Column(Modifier.padding(11.dp)) {
-            Text(titulo, color = Ciano, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-            Text(descricao, color = Branco, fontSize = 10.sp)
+        Coluna(Modificador.padding(11.dp)) {
+            Texto(título, cor = Ciano, pesoDaFonte = PesoDaFonte.Negrito, tamanhoDaFonte = 11.sp)
+            Text(descrição, color = Branco, fontSize = 10.sp)
         }
     }
 }
@@ -1158,7 +1158,7 @@ fun lerPlaylist(texto: String): List<Canal> {
     var nome = ""
     var categoria = "Outros"
 
-    for (linhaOriginal in texto.lines()) {
+    for (linhaOriginal em texto.lines()) {
         val linha = linhaOriginal.trim()
 
         if (linha.startsWith("#EXTINF", ignoreCase = true)) {
@@ -1170,12 +1170,12 @@ fun lerPlaylist(texto: String): List<Canal> {
             categoria = grupo?.groupValues?.get(1) ?: "Outros"
 
             if (nome.isBlank()) nome = "Canal"
-        } else if (
+        } senão se (
             linha.isNotBlank() &&
             !linha.startsWith("#") &&
             nome.isNotBlank()
         ) {
-            resultado.add(
+            resultado.adicionar(
                 Canal(
                     nome = nome,
                     endereco = linha,
@@ -1187,5 +1187,5 @@ fun lerPlaylist(texto: String): List<Canal> {
         }
     }
 
-    return resultado
+    retornar resultado
 }
